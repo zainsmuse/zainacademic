@@ -99,6 +99,17 @@ html[data-theme=dark] .banner{background:#3a2d07;color:#ffd970;border-color:#7a5
 .vlabels{display:flex;gap:8px;margin-top:7px;padding:0 8px 0 30px}
 .vlabels span{flex:1;writing-mode:vertical-rl;transform:rotate(180deg);text-align:left;font-size:10px;font-weight:600;color:var(--dim);height:72px;overflow:hidden;line-height:1.25}
 .avgline{position:absolute;left:30px;right:8px;border-top:2px dashed #f59e0b;pointer-events:none;z-index:2}.avgline span{position:absolute;left:0;top:-16px;font-size:9px;font-weight:800;color:#f59e0b;background:var(--surface);padding:1px 6px;border-radius:99px;border:1px solid #f59e0b}
+.hbars{width:100%;background:var(--alt);border:1px solid var(--border);border-radius:18px;padding:16px 14px 12px}
+.hbars h4{margin:0 0 4px;font-size:13px;font-weight:800}
+.hbars .hsub{font-size:10.5px;color:var(--dim);margin-bottom:12px}
+.hrow{display:grid;grid-template-columns:minmax(92px,34%) 1fr 44px;align-items:center;gap:9px;margin:9px 0}
+.hrow .hname{font-size:10.5px;font-weight:600;line-height:1.25;text-align:left;overflow-wrap:anywhere}
+.hrow .htrack{position:relative;height:14px;background:color-mix(in srgb,var(--border) 55%,transparent);border-radius:99px;overflow:hidden}
+.hrow .hfill{height:100%;border-radius:99px;transition:width .8s}
+.hrow .hval{font-size:10.5px;font-weight:800;text-align:right}
+.hscale{display:grid;grid-template-columns:minmax(92px,34%) 1fr 44px;gap:9px;margin-top:10px}
+.hscale .ticks{position:relative;height:14px;font-size:9px;color:var(--dim);font-weight:600}
+.hscale .ticks span{position:absolute;transform:translateX(-50%)}
 .beststrip{margin-top:16px;background:var(--alt);border:1px solid var(--border);border-radius:16px;padding:13px 16px;font-weight:600}
 table{width:100%;border-collapse:collapse}
 thead th{background:#101b42;color:#fff;text-align:left;padding:13px 12px;font-size:12.5px;text-transform:uppercase;letter-spacing:1px}
@@ -198,9 +209,10 @@ function donut(subjects,center,sub){const done=subjects.filter(s=>s.obtained!=nu
 const segs=done.map((s,i)=>{const f=s.obtained/tot;const el=`<circle cx="104" cy="104" r="${R}" fill="none" stroke="${COLORS[i%COLORS.length]}" stroke-width="30" stroke-dasharray="${Math.max(0,f*C-3)} ${C}" stroke-dashoffset="${-acc*C}" transform="rotate(-90 104 104)"/>`;acc+=f;return el}).join('');
 return `<div class="donutwrap"><svg width="208" height="208" viewBox="0 0 208 208" role="img" aria-label="Circular chart">${segs}<text x="104" y="102" text-anchor="middle" font-size="27" font-weight="800" fill="currentColor">${esc(center)}</text><text x="104" y="124" text-anchor="middle" font-size="11" fill="currentColor" opacity=".65">${esc(sub)}</text></svg>
 <div class="legend">${done.map((s,i)=>`<span><i style="background:${COLORS[i%COLORS.length]}"></i>${esc(s.name)} · ${pctOf(s.obtained,s.total)}% · ${s.obtained}/${s.total}</span>`).join('')}</div></div>`}
-function vbars(subjects){const done=subjects.filter(s=>s.obtained!=null);
-const lines=[0,25,50,75,100].map(v=>`<div class="gridline" style="bottom:${v}%"><span>${v}%</span></div>`).join('');const avg=done.length?done.reduce((a,x)=>a+pctOf(x.obtained,x.total),0)/done.length:0;const avgLine=`<div class="avgline" style="bottom:${avg}%"><span>Avg ${avg.toFixed(1)}%</span></div>`;
-return `<div><div class="bars">${lines}${avgLine}${done.map((s,i)=>{const p=pctOf(s.obtained,s.total);return `<div class="vbar"><div class="val">${p}%</div><div class="col" style="height:${Math.max(3,p*0.88)}%;background:linear-gradient(180deg,${COLORS[i%COLORS.length]},${COLORS[i%COLORS.length]}bb)"></div></div>`}).join('')}</div><div class="vlabels">${done.map(s=>`<span>${esc(s.name)}</span>`).join('')}</div></div>`}
+function vbars(subjects){const done=subjects.map((s,i)=>({s,i})).filter(x=>x.s.obtained!=null).sort((a,b)=>pctOf(b.s.obtained,b.s.total)-pctOf(a.s.obtained,a.s.total));
+const avg=done.length?done.reduce((a,x)=>a+pctOf(x.s.obtained,x.s.total),0)/done.length:0;
+return `<div class="hbars"><h4>Subject Performance</h4><div class="hsub">Ranked highest to lowest · Average ${avg.toFixed(1)}%</div>${done.map(({s,i})=>{const p=pctOf(s.obtained,s.total);return `<div class="hrow"><div class="hname">${esc(s.name)}</div><div class="htrack"><div class="hfill" style="width:${p}%;background:linear-gradient(90deg,${COLORS[i%COLORS.length]},${COLORS[i%COLORS.length]}cc)"></div></div><div class="hval">${p}%</div></div>`}).join('')}<div class="hscale"><div></div><div class="ticks"><span style="left:0">0%</span><span style="left:25%">25%</span><span style="left:50%">50%</span><span style="left:75%">75%</span><span style="left:100%">100%</span></div><div></div></div></div>`}
+
 function subjectTable(subjects,totalObt,totalTot){const done=subjects.filter(s=>s.obtained!=null);
 const best=done.length?[...done].sort((a,b)=>b.obtained/b.total-a.obtained/a.total)[0]:null;
 const sorted=[...subjects].sort((a,b)=>((b.obtained??-1)/(b.total||1))-((a.obtained??-1)/(a.total||1)));

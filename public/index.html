@@ -364,12 +364,12 @@ ${(s.semesters||[]).map((sem,i)=>`<div class="card" style="margin-bottom:16px;ba
 <div style="margin-top:22px"><button class="btn" onclick="saveStage()">Save Category</button></div></div>`}
 function saveCert(){const c=ADMIN.certifications[EDIT.i];Object.assign(c,{course:$('#ef_course').value,description:$('#ef_desc').value,marks:$('#ef_marks').value,date:$('#ef_date').value});EDIT=null;saveAdmin()}
 function saveGallery(){const g=ADMIN.gallery[EDIT.i];Object.assign(g,{title:$('#ef_title').value,caption:$('#ef_caption').value});EDIT=null;saveAdmin()}
-function saveStage(){const s=curStage();const num=id=>{const v=document.getElementById(id).value;return v===''?null:+v};
+function saveStage(){const s=curStage();const oldGroup=s.group;const num=id=>{const v=document.getElementById(id).value;return v===''?null:+v};
 Object.assign(s,{name:$('#ef_name').value,short:$('#ef_short').value,institution:$('#ef_inst').value,board:$('#ef_board').value,session:$('#ef_session').value,group:$('#ef_group').value,obtained:num('ef_obt'),total:num('ef_tot'),grade:$('#ef_grade').value,desc:$('#ef_desc').value,note:$('#ef_note').value});
 s.percent=pctOf(s.obtained,s.total);s.subjects=readSubjects(s.subjects||[],'sub');
 (s.semesters||[]).forEach((sem,i)=>{Object.assign(sem,{name:document.getElementById('sem'+i+'_name').value,status:document.getElementById('sem'+i+'_status').value,session:document.getElementById('sem'+i+'_session').value,creditHours:document.getElementById('sem'+i+'_ch').value,obtained:num('sem'+i+'_obt'),total:num('sem'+i+'_tot'),grade:document.getElementById('sem'+i+'_grade').value,gpa:document.getElementById('sem'+i+'_gpa').value,note:document.getElementById('sem'+i+'_note').value});
 sem.percent=pctOf(sem.obtained,sem.total);sem.subjects=readSubjects(sem.subjects||[],'sem'+i)});
-EDIT=null;saveAdmin()}
+if(oldGroup&&s.group&&s.desc&&s.desc.startsWith(oldGroup))s.desc=s.group+s.desc.slice(oldGroup.length);EDIT=null;saveAdmin()}
 async function uploadPic(input,maxDim,cb){const f=input.files[0];if(!f)return;toast('Uploading picture…');
 const img=new Image();img.onload=async()=>{const scale=Math.min(1,maxDim/Math.max(img.width,img.height));
 const cv=document.createElement('canvas');cv.width=Math.round(img.width*scale);cv.height=Math.round(img.height*scale);

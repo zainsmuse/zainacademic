@@ -27,7 +27,7 @@ const out={profile:{...seed.profile,...(s.profile||{})},sections:{...seed.sectio
 delete out.sections.journey;
 // Demo-parity label fixes for records seeded by v1; user edits with other values are untouched.
 const fix=(o,k,from,to)=>{if(o&&o[k]===from)o[k]=to};
-for(const st of out.stages){fix(st,'group','Science','Science Group');fix(st,'group','Computer Course','Information Technology');
+for(const st of out.stages){if(st.id==='fsc'&&st.group==='General / Computer Science'&&String(st.desc||'').startsWith('Computer Science'))st.group='Computer Science';fix(st,'group','Science','Science Group');fix(st,'group','Computer Course','Information Technology');
 fix(st,'institution','Al Azhar Public School, Jamrud','Al Azhar Public School & Madrasa Taleemul Quran, Jalal Din, Shah Kas Jamrud');
 fix(st,'institution','Govt Degree College Jamrud (Boys)','FATA University / Govt Degree College Jamrud (Boys)');
 fix(st,'board','KP Board of Technical & Commerce Education, Peshawar','Khyber Pakhtunkhwa Board of Technical & Commerce Education, Peshawar');

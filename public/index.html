@@ -85,7 +85,7 @@ html[data-theme=dark] .banner{background:#3a2d07;color:#ffd970;border-color:#7a5
 .fact b{font-size:15.5px}
 .semnum{width:52px;height:52px;border-radius:16px;background:var(--grad);color:#fff;display:grid;place-items:center;font-size:22px;font-weight:800}
 .charts-card{margin-top:18px}
-.charts{display:grid;grid-template-columns:auto 1fr;gap:26px;align-items:start}
+.charts{display:grid;grid-template-columns:1fr;gap:22px;align-items:start;width:100%}
 .donutwrap{display:flex;flex-direction:column;align-items:center;gap:14px}
 .legend{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-start;text-align:left;width:100%}
 .legend span{background:var(--alt);border:1px solid var(--border);border-radius:99px;padding:4px 11px;font-size:12.5px;font-weight:600}
@@ -104,7 +104,7 @@ html[data-theme=dark] .banner{background:#3a2d07;color:#ffd970;border-color:#7a5
 .hbars .hsub{font-size:10.5px;color:var(--dim);margin-bottom:12px}
 .hrow{display:grid;grid-template-columns:minmax(92px,34%) 1fr 44px;align-items:center;gap:9px;margin:9px 0}
 .hrow .hname{font-size:10.5px;font-weight:600;line-height:1.25;text-align:left;overflow-wrap:anywhere}
-.hrow .htrack{position:relative;height:14px;background:color-mix(in srgb,var(--border) 55%,transparent);border-radius:99px;overflow:hidden}
+.hrow .htrack{position:relative;height:14px;min-width:60px;background:color-mix(in srgb,var(--border) 55%,transparent);border-radius:99px;overflow:hidden}
 .hrow .hfill{height:100%;border-radius:99px;transition:width .8s}
 .hrow .hval{font-size:10.5px;font-weight:800;text-align:right}
 .hscale{display:grid;grid-template-columns:minmax(92px,34%) 1fr 44px;gap:9px;margin-top:10px}
@@ -223,7 +223,7 @@ return `<tr class="${pend?'pendingrow':''}"><td><span class="rank" style="backgr
 <div class="totalstrip"><span>Total Marks${subjects.some(s=>s.obtained==null)?' (Checked Subjects)':''}</span><span>${totalObt} / ${totalTot} · ${pctOf(totalObt,totalTot)}%</span></div>`}
 function chartsBlock(subjects,center,sub,totalObt,totalTot){const done=subjects.filter(s=>s.obtained!=null);if(!done.length)return'';
 const best=[...done].sort((a,b)=>b.obtained/b.total-a.obtained/a.total)[0];
-return `<div class="card charts-card fade"><h3 style="margin:0 0 4px;font-size:20px">Result Charts</h3><p class="muted" style="margin:0 0 18px">Circular chart and vertical bars chart — every subject in its own colour.</p>
+return `<div class="card charts-card fade"><h3 style="margin:0 0 4px;font-size:20px">Result Charts</h3><p class="muted" style="margin:0 0 18px">Circular chart and ranked subject performance graph — every subject in its own colour.</p>
 <div class="charts">${donut(subjects,center,sub)}${vbars(subjects)}</div>
 <div class="beststrip">🏆 Best Subject: <b>${esc(best.name)}</b> — ${best.obtained}/${best.total} (${pctOf(best.obtained,best.total)}%)</div></div>
 <section><div class="card fade"><h3 style="margin-top:0;font-size:20px">Subject-Wise Marks</h3>${subjectTable(subjects,totalObt,totalTot)}</div></section>`}
